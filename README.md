@@ -1,212 +1,115 @@
-# Desafio Itaú Transações
+<h1 align="center">Desafio Itaú Transações</h1>
 
-API REST desenvolvida para o desafio técnico de backend do Itaú Unibanco. A aplicação recebe e
-remove transações em memória e calcula estatísticas das transações ocorridas em uma janela de tempo.
+<h3 align="center">Backend Technical Challenge · REST API · Transactions & Statistics</h3>
 
-## Tecnologias
+<p align="center">
+  <img src="https://img.shields.io/badge/Java-21-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white" alt="Java 21" />
+  <img src="https://img.shields.io/badge/Spring%20Boot-4.1.0-6DB33F?style=for-the-badge&logo=springboot&logoColor=white" alt="Spring Boot" />
+  <img src="https://img.shields.io/badge/REST-API-009688?style=for-the-badge&logo=fastapi&logoColor=white" alt="REST API" />
+  <img src="https://img.shields.io/badge/OpenAPI-Swagger-85EA2D?style=for-the-badge&logo=swagger&logoColor=black" alt="OpenAPI Swagger" />
+  <img src="https://img.shields.io/badge/Docker-Containers-2496ED?style=for-the-badge&logo=docker&logoColor=white" alt="Docker" />
+</p>
 
-- Java 21
-- Spring Boot 4.1.0
-- Spring Web MVC
-- Maven Wrapper
-- JUnit Jupiter, Spring Boot Test e MockMvc
-- Spring Boot Actuator
-- Springdoc OpenAPI e Swagger UI
-- Docker
+> REST API built for the Itaú Unibanco backend technical challenge: it receives and removes in-memory transactions and calculates statistics for transactions within a time window.
 
-## Requisitos
+---
 
-- JDK 21 para execução local
-- Docker, opcionalmente, para execução em contêiner
+## Overview
 
-Não é necessário instalar Maven, pois o projeto inclui o Maven Wrapper.
+The application exposes endpoints to create transactions, clear all stored transactions, and query aggregated statistics (count, sum, average, minimum and maximum) for the current time window. It follows the challenge contract strictly, including HTTP status codes and validation rules.
 
-## Execução Com Maven
+## Main Features
+
+- Create a transaction with validation (`201`, `400` or `422` responses)
+- Delete all stored transactions
+- Transaction statistics for the current time window
+- Health check with Spring Boot Actuator
+- Interactive API documentation with OpenAPI / Swagger UI
+- Automated tests with JUnit Jupiter, Spring Boot Test and MockMvc
+- Multi-stage Docker image (JDK 21 build, JRE 21 runtime, non-root user)
+
+## Technology Stack
+
+### Backend
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Java-21-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white" alt="Java 21" />
+  <img src="https://img.shields.io/badge/Spring%20Boot-4.1.0-6DB33F?style=for-the-badge&logo=springboot&logoColor=white" alt="Spring Boot" />
+  <img src="https://img.shields.io/badge/Spring%20Web-MVC-6DB33F?style=for-the-badge&logo=spring&logoColor=white" alt="Spring Web MVC" />
+  <img src="https://img.shields.io/badge/Maven-Wrapper-C71A36?style=for-the-badge&logo=apachemaven&logoColor=white" alt="Maven Wrapper" />
+</p>
+
+### Database / Infrastructure
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Storage-In--Memory-6f42c1?style=for-the-badge" alt="In-memory storage" />
+  <img src="https://img.shields.io/badge/Docker-Containers-2496ED?style=for-the-badge&logo=docker&logoColor=white" alt="Docker" />
+</p>
+
+### Security / Integrations
+
+<p align="center">
+  <img src="https://img.shields.io/badge/OpenAPI-Swagger-85EA2D?style=for-the-badge&logo=swagger&logoColor=black" alt="OpenAPI Swagger" />
+  <img src="https://img.shields.io/badge/Spring%20Boot-Actuator-6DB33F?style=for-the-badge&logo=springboot&logoColor=white" alt="Spring Boot Actuator" />
+  <img src="https://img.shields.io/badge/JUnit-Tests-25A162?style=for-the-badge&logo=junit5&logoColor=white" alt="JUnit" />
+</p>
+
+## Architecture
+
+```text
+Client ──► Spring Web MVC (REST controllers) ──► Service layer ──► In-memory transaction store
+                                                      │
+                                                      └──► Statistics calculation (time window)
+```
+
+## API Endpoints
+
+| Method | Endpoint | Description | Responses |
+|---|---|---|---|
+| `POST` | `/transacao` | Validate and store a transaction | 201, 400 or 422 |
+| `DELETE` | `/transacao` | Remove all transactions | 200 |
+| `GET` | `/estatistica` | Statistics for the current time window | 200 |
+| `GET` | `/actuator/health` | Application health | 200 |
+| `GET` | `/v3/api-docs` | OpenAPI specification (JSON) | 200 |
+| `GET` | `/swagger-ui/index.html` | Interactive API documentation | 200 |
+
+## How to Run
+
+Requirements: JDK 21 for local execution, or Docker for container execution. Maven does not need to be installed — the project includes the Maven Wrapper.
 
 ```bash
 ./mvnw spring-boot:run
 ```
 
-A aplicação inicia em `http://localhost:8080`. A raiz `/` permanece sem endpoint e retorna 404 por
-decisão do contrato.
+The application starts at `http://localhost:8080`. The root `/` intentionally has no endpoint and returns 404, per the challenge contract.
 
-## Testes
+Run the tests:
 
 ```bash
 ./mvnw test
 ```
 
-Para compilar, executar os testes e gerar o arquivo JAR:
+Build and package:
 
 ```bash
 ./mvnw clean package
 ```
 
-## Execução Com Docker
+With Docker:
 
 ```bash
 docker build -t desafio-itau-transacoes .
 docker run --rm -p 8080:8080 desafio-itau-transacoes
 ```
 
-O Dockerfile usa duas etapas: a primeira compila com JDK 21 e a segunda executa somente com o JRE 21
-e um usuário sem privilégios administrativos.
+## Status
 
-## Endpoints
+Completed technical challenge solution, with automated tests and Docker support.
 
-| Método | Endpoint | Descrição | Respostas |
-|---|---|---|---|
-| `POST` | `/transacao` | Valida e armazena uma transação | 201, 400 ou 422 |
-| `DELETE` | `/transacao` | Remove todas as transações | 200 |
-| `GET` | `/estatistica` | Resume as transações da janela atual | 200 |
-| `GET` | `/actuator/health` | Informa a saúde da aplicação | 200 |
-| `GET` | `/v3/api-docs` | Fornece a especificação OpenAPI em JSON | 200 |
-| `GET` | `/swagger-ui/index.html` | Abre a documentação interativa | 200 |
+## License
 
-### Receber Transação
+This project was developed as a technical challenge solution. No license is granted for reuse without permission.
 
-```bash
-DATA_ATUAL=$(date -Iseconds)
-curl -i -X POST http://localhost:8080/transacao \
-  -H "Content-Type: application/json" \
-  -d "{\"valor\":123.45,\"dataHora\":\"$DATA_ATUAL\"}"
-```
+## Contact
 
-Corpo esperado:
-
-```json
-{
-  "valor": 123.45,
-  "dataHora": "2026-07-22T12:34:56.789-03:00"
-}
-```
-
-- `201 Created`: transação válida, sem corpo de resposta.
-- `400 Bad Request`: JSON malformado ou campo em formato incompatível, sem corpo de resposta.
-- `422 Unprocessable Content`: campo obrigatório ausente, valor negativo ou data futura, sem corpo.
-- Valor zero, datas passadas e o instante atual são aceitos.
-
-### Apagar Transações
-
-```bash
-curl -i -X DELETE http://localhost:8080/transacao
-```
-
-Retorna `200 OK` sem corpo, mesmo se não houver dados armazenados.
-
-### Consultar Estatísticas
-
-```bash
-curl -i http://localhost:8080/estatistica
-```
-
-Resposta de exemplo:
-
-```json
-{
-  "count": 10,
-  "sum": 1234.56,
-  "avg": 123.456,
-  "min": 12.34,
-  "max": 123.56
-}
-```
-
-Quando não há transações na janela, todos os campos retornam zero. Uma transação exatamente no
-limite inferior da janela é incluída de forma consistente.
-
-## Demonstração Da API
-
-A documentação interativa pode ser acessada em:
-
-http://localhost:8080/swagger-ui/index.html
-
-![Documentação interativa da API no Swagger UI](docs/imagens/swagger-ui.png)
-
-## Configuração Da Janela
-
-O valor padrão está em `src/main/resources/application.properties`:
-
-```properties
-estatistica.janela-segundos=60
-```
-
-É possível substituir a configuração sem alterar o código:
-
-```bash
-ESTATISTICA_JANELA_SEGUNDOS=120 ./mvnw spring-boot:run
-```
-
-No Docker:
-
-```bash
-docker run --rm -p 8080:8080 \
-  -e ESTATISTICA_JANELA_SEGUNDOS=120 \
-  desafio-itau-transacoes
-```
-
-## Decisões Técnicas
-
-### Armazenamento Em Memória
-
-As transações ficam em um `ConcurrentLinkedQueue`. Nenhum banco de dados, cache ou arquivo é usado.
-Os dados são perdidos quando o processo termina ou reinicia, conforme exigido pelo desafio. O
-repositório devolve uma cópia imutável, evitando que outras camadas modifiquem sua coleção interna.
-
-### Segurança De Concorrência
-
-O Spring pode atender várias requisições simultaneamente. A coleção concorrente permite salvar,
-listar e apagar sem uma sincronização manual que bloquearia todas as requisições. A cópia lida pelo
-cálculo é uma fotografia fracamente consistente, apropriada para estatísticas em tempo real: uma
-transação concorrente pode aparecer no cálculo atual ou no próximo, sem corromper a coleção.
-
-### Datas Com OffsetDateTime
-
-`OffsetDateTime` preserva o deslocamento enviado pelo cliente, como `-03:00`. Para comparar datas de
-fusos diferentes, o serviço converte os valores para `Instant`. Um `Clock` injetável usa o relógio real
-em produção e `Clock.fixed` nos testes, eliminando esperas e instabilidade temporal.
-
-### Cálculos Com Double
-
-`Double` foi utilizado por alinhamento com o contrato do desafio e com `DoubleSummaryStatistics`.
-Aplicações financeiras reais normalmente exigem uma análise cuidadosa sobre precisão decimal e, em
-muitos casos, usam `BigDecimal` com escala e arredondamento explicitamente definidos.
-
-### Organização
-
-O controlador cuida do protocolo HTTP, o serviço concentra as regras de negócio e o repositório
-isola o armazenamento. A injeção é feita por construtor, sem `@Autowired` em atributos de produção.
-
-```text
-src/main/java/com/brielmarca/desafio
-├── DesafioItauTransacoesApplication.java
-├── configuracao
-│   └── ConfiguracaoOpenApi.java
-└── transacao
-    ├── controlador
-    ├── dominio
-    ├── excecao
-    ├── repositorio
-    └── servico
-```
-
-## Extras Implementados
-
-- Dockerfile multi-stage e `.dockerignore`
-- Healthcheck com Spring Boot Actuator
-- Documentação OpenAPI em `/v3/api-docs`
-- Swagger UI em `/swagger-ui/index.html`
-- Logs de eventos sem registrar o corpo das requisições
-- Janela de estatísticas configurável
-- Medição em microssegundos do tempo gasto no cálculo
-- Testes unitários e de integração determinísticos
-
-## Limitações Conhecidas
-
-- Os dados não sobrevivem a reinícios e não são compartilhados entre múltiplas instâncias.
-- Transações antigas permanecem na memória até um `DELETE`, embora sejam ignoradas nas estatísticas.
-- O uso de `Double` pode produzir pequenas diferenças binárias em operações decimais.
-- Não há autenticação, persistência ou paginação porque essas funcionalidades não fazem parte do
-  contrato solicitado.
-- Em uma atualização concorrente, a estatística representa os elementos observados durante aquela
-  iteração, e não uma transação atômica global.
+[Portfolio](https://brielmarca-portfolio.pages.dev/) | [LinkedIn](https://www.linkedin.com/in/gabrielmarca/) | [GitHub](https://github.com/brielmarca) | [Email](mailto:brielmarcacontact@gmail.com)
